@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Układ okresowy pierwiastków</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--fg:#1b1f24;--mut:#5b6572;--card:#fff;--bd:#c9ced6;
+--alk:#f4b6b0;--ale:#f6cf9e;--trn:#f3e29a;--ptm:#b9deb0;--mtl:#a8dbd0;--nm:#a9cdf0;--hal:#c5bcf0;--nob:#e3b5ec;--lan:#f0b8d4;--act:#e8a9b9;--unk:#d4d7dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14171b;--fg:#e8eaed;--mut:#9aa3ae;--card:#1e2329;--bd:#38404a;
+--alk:#7a3d38;--ale:#7a5a33;--trn:#6f6330;--ptm:#40693a;--mtl:#2f6b5f;--nm:#32547a;--hal:#4d447d;--nob:#6b3f76;--lan:#7a3a58;--act:#733a49;--unk:#444a52}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14171b;--fg:#e8eaed;--mut:#9aa3ae;--card:#1e2329;--bd:#38404a;--alk:#7a3d38;--ale:#7a5a33;--trn:#6f6330;--ptm:#40693a;--mtl:#2f6b5f;--nm:#32547a;--hal:#4d447d;--nob:#6b3f76;--lan:#7a3a58;--act:#733a49;--unk:#444a52}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px}
+h1{font-size:1.3rem;margin:4px 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+input[type=text],select{padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:1rem}
+input[type=text]{flex:1;min-width:150px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.leg button,.tabs button{border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:.78rem;color:var(--fg);cursor:pointer;background:var(--card)}
+.leg button.off{opacity:.35}.tabs button.on{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.scale{margin-bottom:8px;font-size:.8rem;color:var(--mut)}
+.scale .gr{height:10px;border-radius:5px;max-width:420px;margin:3px 0}
+.scale .lb{display:flex;justify-content:space-between;max-width:420px}
+.wrap{overflow-x:auto;max-width:100%;padding-bottom:8px}
+#g{display:grid;grid-template-columns:repeat(18,minmax(78px,1fr));gap:5px;min-width:1500px}
+.e{position:relative;overflow:hidden;aspect-ratio:1/1.1;border-radius:10px;border:1px solid rgba(0,0,0,.14);padding:5px 7px 6px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.45);transition:opacity .15s,transform .15s,box-shadow .15s}
+.e::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%,rgba(0,0,0,.1));pointer-events:none}
+.e::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.18)}
+.e>*{position:relative;z-index:1}
+@media (prefers-color-scheme:dark){.e{border-color:rgba(255,255,255,.12)}.e::before{background:linear-gradient(155deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}.e::after{background:rgba(255,255,255,.18)}}
+.ph::before,.ph::after{display:none}
+.e:hover{transform:translateY(-2px) scale(1.1);z-index:3;box-shadow:0 6px 14px rgba(0,0,0,.28)}.e.sel{outline:2px solid #3b82f6;outline-offset:1px;box-shadow:0 0 0 4px rgba(59,130,246,.3)}
+.e .n{font-size:.78rem;font-weight:600;opacity:.75}.e .s{font-size:1.75rem;font-weight:800;text-align:center;letter-spacing:-.02em;line-height:1}.e .m{font-size:.72rem;font-weight:500;text-align:center;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
+.e.dim{opacity:.12}.ph{cursor:default;opacity:.7;align-items:center;justify-content:center;font-size:.6rem;text-align:center;border-style:dashed}.ph:hover{transform:none}
+.lab{font-size:.7rem;color:var(--mut);align-self:center;text-align:right;padding-right:4px;grid-column:1/3}
+#d{margin-top:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:none}
+#d h2{margin:0 0 6px;font-size:1.2rem}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:230px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td{padding:3px 0;border-bottom:1px solid var(--bd)}td:last-child{text-align:right;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+canvas{max-width:100%;border:1px solid var(--bd);border-radius:10px}
+</style>
+</head>
+<body>
+<h1>Układ okresowy pierwiastków</h1>
+<div class="bar">
+<input type="text" id="q" placeholder="Szukaj: nazwa polska lub łacińska, symbol, liczba…" autocomplete="off">
+<select id="mode">
+<option value="cat">Kolor: kategoria</option><option value="en">Elektroujemność</option><option value="ie">Energia jonizacji</option>
+<option value="mp">Temp. topnienia</option><option value="dn">Gęstość</option><option value="st">Stan skupienia (suwak T)</option>
+</select></div>
+<div class="bar" id="tw" style="display:none"><span id="tv"></span><input type="range" id="T" min="0" max="6000" value="293" style="flex:1;min-width:160px"></div>
+<div class="leg" id="leg"></div>
+<div class="scale" id="sc"></div>
+<div class="wrap"><div id="g"></div></div>
+<div id="d"></div>
+<script>
+const D="H|Wodór|1.008;He|Hel|4.0026;Li|Lit|6.94;Be|Beryl|9.0122;B|Bor|10.81;C|Węgiel|12.011;N|Azot|14.007;O|Tlen|15.999;F|Fluor|18.998;Ne|Neon|20.180;Na|Sód|22.990;Mg|Magnez|24.305;Al|Glin|26.982;Si|Krzem|28.085;P|Fosfor|30.974;S|Siarka|32.06;Cl|Chlor|35.45;Ar|Argon|39.948;K|Potas|39.098;Ca|Wapń|40.078;Sc|Skand|44.956;Ti|Tytan|47.867;V|Wanad|50.942;Cr|Chrom|51.996;Mn|Mangan|54.938;Fe|Żelazo|55.845;Co|Kobalt|58.933;Ni|Nikiel|58.693;Cu|Miedź|63.546;Zn|Cynk|65.38;Ga|Gal|69.723;Ge|German|72.630;As|Arsen|74.922;Se|Selen|78.971;Br|Brom|79.904;Kr|Krypton|83.798;Rb|Rubid|85.468;Sr|Stront|87.62;Y|Itr|88.906;Zr|Cyrkon|91.224;Nb|Niob|92.906;Mo|Molibden|95.95;Tc|Technet|98;Ru|Ruten|101.07;Rh|Rod|102.91;Pd|Pallad|106.42;Ag|Srebro|107.87;Cd|Kadm|112.41;In|Ind|114.82;Sn|Cyna|118.71;Sb|Antymon|121.76;Te|Tellur|127.60;I|Jod|126.90;Xe|Ksenon|131.29;Cs|Cez|132.91;Ba|Bar|137.33;La|Lantan|138.91;Ce|Cer|140.12;Pr|Prazeodym|140.91;Nd|Neodym|144.24;Pm|Promet|145;Sm|Samar|150.36;Eu|Europ|151.96;Gd|Gadolin|157.25;Tb|Terb|158.93;Dy|Dysproz|162.50;Ho|Holm|164.93;Er|Erb|167.26;Tm|Tul|168.93;Yb|Iterb|173.05;Lu|Lutet|174.97;Hf|Hafn|178.49;Ta|Tantal|180.95;W|Wolfram|183.84;Re|Ren|186.21;Os|Osm|190.23;Ir|Iryd|192.22;Pt|Platyna|195.08;Au|Złoto|196.97;Hg|Rtęć|200.59;Tl|Tal|204.38;Pb|Ołów|207.2;Bi|Bizmut|208.98;Po|Polon|209;At|Astat|210;Rn|Radon|222;Fr|Frans|223;Ra|Rad|226;Ac|Aktyn|227;Th|Tor|232.04;Pa|Protaktyn|231.04;U|Uran|238.03;Np|Neptun|237;Pu|Pluton|244;Am|Ameryk|243;Cm|Kiur|247;Bk|Berkel|247;Cf|Kaliforn|251;Es|Einstein|252;Fm|Ferm|257;Md|Mendelew|258;No|Nobel|259;Lr|Lorens|266;Rf|Rutherford|267;Db|Dubn|268;Sg|Seaborg|269;Bh|Bohr|270;Hs|Has|277;Mt|Meitner|278;Ds|Darmsztadt|281;Rg|Roentgen|282;Cn|Kopernik|285;Nh|Nihon|286;Fl|Flerow|289;Mc|Moskow|290;Lv|Liwermor|293;Ts|Tenes|294;Og|Oganesson|294".split(";").map(x=>x.split("|"));
+const LAT="Hydrogenium,Helium,Lithium,Beryllium,Borum,Carboneum,Nitrogenium,Oxygenium,Fluorum,Neon,Natrium,Magnesium,Aluminium,Silicium,Phosphorus,Sulfur,Chlorum,Argon,Kalium,Calcium,Scandium,Titanium,Vanadium,Chromium,Manganum,Ferrum,Cobaltum,Niccolum,Cuprum,Zincum,Gallium,Germanium,Arsenicum,Selenium,Bromum,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdaenum,Technetium,Ruthenium,Rhodium,Palladium,Argentum,Cadmium,Indium,Stannum,Stibium,Tellurium,Iodum,Xenon,Caesium,Barium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantalum,Wolframium,Rhenium,Osmium,Iridium,Platinum,Aurum,Hydrargyrum,Thallium,Plumbum,Bismuthum,Polonium,Astatum,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessium,Oganesson".split(",");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").trim();
+const pad=s=>{const a=s.split(",").map(Number);while(a.length<118)a.push(0);return a};
+const EN=pad("2.20,0,0.98,1.57,2.04,2.55,3.04,3.44,3.98,0,0.93,1.31,1.61,1.90,2.19,2.58,3.16,0,0.82,1.00,1.36,1.54,1.63,1.66,1.55,1.83,1.88,1.91,1.90,1.65,1.81,2.01,2.18,2.55,2.96,3.00,0.82,0.95,1.22,1.33,1.6,2.16,1.9,2.2,2.28,2.20,1.93,1.69,1.78,1.96,2.05,2.1,2.66,2.6,0.79,0.89,1.10,1.12,1.13,1.14,1.13,1.17,1.2,1.2,1.1,1.22,1.23,1.24,1.25,1.1,1.27,1.3,1.5,2.36,1.9,2.2,2.20,2.28,2.54,2.00,1.62,2.33,2.02,2.0,2.2,0,0.7,0.9,1.1,1.3,1.5,1.38,1.36,1.28,1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.3");
+const MP=pad("14,1,454,1560,2349,3800,63,54,53,25,371,923,933,1687,317,388,172,84,337,1115,1814,1941,2183,2180,1519,1811,1768,1728,1358,693,303,1211,1090,494,266,116,312,1050,1799,2128,2750,2896,2430,2607,2237,1828,1235,594,430,505,904,723,387,161,302,1000,1193,1068,1208,1297,1315,1345,1099,1585,1629,1680,1734,1802,1818,1097,1925,2506,3290,3695,3459,3306,2719,2041,1337,234,577,601,544,527,575,202,300,973,1323,2115,1841,1405,917,913,1449,1613,1259,1173,1133,1800,1100,1100,1900");
+const BP=pad("20,4,1615,2742,4200,4098,77,90,85,27,1156,1363,2743,3538,554,718,239,87,1032,1757,3109,3560,3680,2944,2334,3134,3200,3186,3200,1180,2477,3106,887,958,332,120,961,1655,3609,4682,5017,4912,4538,4423,3968,3236,2435,1040,2345,2875,1860,1261,457,165,944,2170,3737,3716,3793,3347,3273,2067,1802,3546,3503,2840,2993,3141,2223,1469,3675,4876,5731,5828,5869,5285,4701,4098,3129,630,1746,2022,1837,1235,610,211,950,2010,3471,5061,4300,4404,4175,3501,2880,3383,2900,1743,1269");
+const DN=pad("0.00009,0.00018,0.534,1.85,2.34,2.27,0.00125,0.00143,0.0017,0.0009,0.97,1.74,2.70,2.33,1.82,2.07,0.0032,0.0018,0.86,1.55,2.99,4.51,6.0,7.19,7.47,7.87,8.9,8.91,8.96,7.14,5.91,5.32,5.73,4.81,3.12,0.0037,1.53,2.64,4.47,6.51,8.57,10.2,11.5,12.4,12.4,12.0,10.5,8.65,7.31,7.31,6.70,6.24,4.93,0.0059,1.93,3.51,6.15,6.77,6.77,7.01,7.26,7.52,5.24,7.9,8.23,8.55,8.80,9.07,9.32,6.90,9.84,13.3,16.7,19.3,21.0,22.6,22.6,21.5,19.3,13.5,11.8,11.3,9.78,9.2,0,0.0097,0,5.5,10.1,11.7,15.4,19.1,20.5,19.8,12,13.5,14,15.1");
+const IE=pad("13.6,24.6,5.39,9.32,8.30,11.26,14.53,13.62,17.42,21.56,5.14,7.65,5.99,8.15,10.49,10.36,12.97,15.76,4.34,6.11,6.56,6.83,6.75,6.77,7.43,7.90,7.88,7.64,7.73,9.39,6.00,7.90,9.79,9.75,11.81,14.00,4.18,5.69,6.22,6.63,6.76,7.09,7.28,7.36,7.46,8.34,7.58,8.99,5.79,7.34,8.61,9.01,10.45,12.13,3.89,5.21,5.58,5.54,5.47,5.53,5.58,5.64,5.67,6.15,5.86,5.94,6.02,6.11,6.18,6.25,5.43,6.83,7.55,7.86,7.83,8.44,8.97,8.96,9.23,10.44,6.11,7.42,7.29,8.41,9.3,10.75,4.07,5.28,5.17,6.31,5.89,6.19,6.27,6.03,5.97,5.99,6.2,6.28,6.42,6.50,6.58,6.65,4.9");
+const CAT={alk:"Litowce",ale:"Berylowce",trn:"Metale przejściowe",ptm:"Metale bloku p",mtl:"Półmetale",nm:"Niemetale",hal:"Fluorowce",nob:"Gazy szlachetne",lan:"Lantanowce",act:"Aktynowce",unk:"Właściwości nieznane"};
+const inn=(z,a)=>a.includes(z);
+function cat(z){
+ if(z>=109)return z==118?"unk":"unk";
+ if(inn(z,[3,11,19,37,55,87]))return"alk";if(inn(z,[4,12,20,38,56,88]))return"ale";
+ if(z>=57&&z<=71)return"lan";if(z>=89&&z<=103)return"act";
+ if(inn(z,[2,10,18,36,54,86]))return"nob";if(inn(z,[9,17,35,53,85]))return"hal";
+ if(inn(z,[5,14,32,33,51,52]))return"mtl";if(inn(z,[1,6,7,8,15,16,34]))return"nm";
+ if(inn(z,[13,31,49,50,81,82,83,84]))return"ptm";return"trn";}
+function pos(z){
+ if(z==1)return[1,1];if(z==2)return[1,18];
+ if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];
+ if(z<=12)return[3,z-10];if(z<=18)return[3,z];
+ if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+ if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];if(z<=86)return[6,z-68];
+ if(z<=88)return[7,z-86];if(z<=103)return[10,z-86];return[7,z-100];}
+/* konfiguracja elektronowa */
+const ORD=["1s","2s","2p","3s","3p","4s","3d","4p","5s","4d","5p","6s","4f","5d","6p","7s","5f","6d","7p"],CAP={s:2,p:6,d:10,f:14};
+const EX={24:{"4s":1,"3d":5},29:{"4s":1,"3d":10},41:{"5s":1,"4d":4},42:{"5s":1,"4d":5},44:{"5s":1,"4d":7},45:{"5s":1,"4d":8},46:{"5s":0,"4d":10},47:{"5s":1,"4d":10},57:{"4f":0,"5d":1},58:{"4f":1,"5d":1},64:{"4f":7,"5d":1},78:{"6s":1,"5d":9},79:{"6s":1,"5d":10},89:{"5f":0,"6d":1},90:{"5f":0,"6d":2},91:{"5f":2,"6d":1},92:{"5f":3,"6d":1},93:{"5f":4,"6d":1},96:{"5f":7,"6d":1},103:{"6d":0,"7p":1}};
+function conf(z){let r=z,c={};for(const o of ORD){const k=Math.min(r,CAP[o[1]]);c[o]=k;r-=k;if(!r)break}return Object.assign(c,EX[z]||{})}
+function shells(z){const s=[];for(const[k,v]of Object.entries(conf(z))){const n=+k[0];s[n-1]=(s[n-1]||0)+v}const a=Array.from(s,x=>x||0);while(a.length&&!a[a.length-1])a.pop();return a}
+function confStr(z){return Object.entries(conf(z)).filter(x=>x[1]>0).sort((a,b)=>a[0][0]-b[0][0]||"spdf".indexOf(a[0][1])-"spdf".indexOf(b[0][1])).map(([k,v])=>k+"<sup>"+v+"</sup>").join(" ")}
+/* elementy */
+const g=document.getElementById("g"),d=document.getElementById("d"),q=document.getElementById("q"),leg=document.getElementById("leg"),mode=document.getElementById("mode"),sc=document.getElementById("sc"),T=document.getElementById("T"),tw=document.getElementById("tw"),tv=document.getElementById("tv");
+const els=D.map((e,i)=>({z:i+1,s:e[0],n:e[1],l:LAT[i],nn:norm(e[1]),ln:norm(LAT[i]),m:+e[2],c:cat(i+1)}));
+els.forEach(e=>{const[r,c]=pos(e.z),b=document.createElement("div");
+ b.className="e";b.style.gridRow=r;b.style.gridColumn=c;b.title=e.n+" / "+e.l;
+ b.innerHTML='<span class="n">'+e.z+'</span><span class="s">'+e.s+'</span><span class="m">'+e.n+'</span>';
+ b.onclick=()=>show(e);e.el=b;g.appendChild(b)});
+[[6,"57–71"],[7,"89–103"]].forEach(([r,t])=>{const p=document.createElement("div");p.className="e ph";p.style.gridRow=r;p.style.gridColumn=3;p.textContent=t;g.appendChild(p)});
+const sp=document.createElement("div");sp.style.cssText="grid-row:8;height:10px";g.appendChild(sp);
+[[9,"Lantanowce →"],[10,"Aktynowce →"]].forEach(([r,t])=>{const l=document.createElement("div");l.className="lab";l.style.gridRow=r;l.textContent=t;g.appendChild(l)});
+const active=new Set(Object.keys(CAT));
+Object.entries(CAT).forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;b.style.background="var(--"+k+")";
+ b.onclick=()=>{active.has(k)?active.delete(k):active.add(k);b.classList.toggle("off",!active.has(k));render()};leg.appendChild(b)});
+/* tryby kolorowania */
+const P={en:{t:"Elektroujemność (skala Paulinga)",a:EN,lo:.7,hi:4,h:"Rośnie w prawo i w górę układu; najwyższa dla fluoru."},
+ ie:{t:"Pierwsza energia jonizacji (eV)",a:IE,lo:3.9,hi:24.6,h:"Rośnie w prawo i w górę; najwyższa dla helu, najniższa dla cezu i francu."},
+ mp:{t:"Temperatura topnienia (K, skala log.)",a:MP,lo:10,hi:3700,lg:1,h:"Najwyższa w środku bloku d i dla węgla; gazy szlachetne topią się najniżej."},
+ dn:{t:"Gęstość (g/cm³, skala log.)",a:DN,lo:.0001,hi:23,lg:1,h:"Rośnie w dół grup; najgęstsze są osm i iryd. Gazy przy 0 °C i 1 atm."}};
+const dark=()=>matchMedia("(prefers-color-scheme: dark)").matches||document.documentElement.dataset.theme=="dark";
+function pc(p,z){const v=p.a[z-1];if(!v)return"var(--unk)";let f=p.lg?(Math.log(v)-Math.log(p.lo))/(Math.log(p.hi)-Math.log(p.lo)):(v-p.lo)/(p.hi-p.lo);f=Math.max(0,Math.min(1,f));return"hsl("+(240-f*240)+" 70% "+(dark()?36:74)+"%)"}
+function st(z){const m=MP[z-1],b=BP[z-1],t=+T.value;if(!m||!b)return 0;return t<m?1:t<b?2:3}
+function render(){const m=mode.value,L=dark()?36:76,t=norm(q.value),p=P[m],S=["var(--unk)","hsl(215 60% "+L+"%)","hsl(35 85% "+L+"%)","hsl(350 65% "+(L+8)+"%)"];
+ els.forEach(e=>{let bg,txt=e.n;
+  if(m=="cat")bg="var(--"+e.c+")";
+  else if(m=="st")bg=S[st(e.z)];
+  else{bg=pc(p,e.z);const v=p.a[e.z-1];txt=v?String(v):"—"}
+  e.el.style.background=bg;e.el.querySelector(".m").textContent=txt;
+  const hit=!t||norm(e.s)==t||e.nn.includes(t)||e.ln.includes(t)||String(e.z)==t||(t.length>2&&norm(CAT[e.c]).includes(t));
+  e.el.classList.toggle("dim",!(hit&&(m!="cat"||active.has(e.c))))});
+ leg.style.display=m=="cat"?"flex":"none";tw.style.display=m=="st"?"flex":"none";
+ tv.textContent="T = "+T.value+" K ("+(T.value-273.15).toFixed(0)+" °C)";
+ if(m=="cat")sc.innerHTML="Trendy w okresie i grupie: metaliczność maleje w prawo, rośnie w dół grupy. Kliknij pierwiastek, by zobaczyć model atomu.";
+ else if(m=="st")sc.innerHTML='<span style="color:hsl(215 60% 55%)">■</span> stały &nbsp;<span style="color:hsl(35 85% 50%)">■</span> ciekły &nbsp;<span style="color:hsl(350 65% 55%)">■</span> gazowy &nbsp;<span>■</span> brak danych';
+ else sc.innerHTML="<b>"+p.t+"</b><div class='gr' style='background:linear-gradient(90deg,hsl(240 70% 60%),hsl(180 70% 60%),hsl(120 70% 60%),hsl(60 70% 60%),hsl(0 70% 60%))'></div><div class='lb'><span>"+p.lo+"</span><span>"+p.hi+"</span></div>"+p.h}
+mode.onchange=render;q.oninput=render;q.onkeydown=ev=>{if(ev.key=="Enter"&&q.value.trim()){const h=els.filter(e=>!e.el.classList.contains("dim"));if(h.length){show(h[0]);q.blur()}}};T.oninput=render;matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+/* modele atomu */
+function bohr(z){const sh=shells(z);let h='<svg viewBox="0 0 200 200" style="width:100%;max-width:300px">';
+ sh.forEach((n,i)=>{const r=20+i*11.5;h+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="var(--bd)"/><g style="transform-origin:100px 100px;animation:sp '+(6+i*4)+'s linear infinite'+(i%2?' reverse':'')+'">';
+  for(let k=0;k<n;k++){const a=2*Math.PI*k/n;h+='<circle cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="2.6" fill="#3b82f6"/>'}h+="</g>"});
+ return h+'<circle cx="100" cy="100" r="14" fill="#f59e0b"/><text x="100" y="104" text-anchor="middle" font-size="9" fill="#000">'+z+'p⁺</text></svg>'}
+let tm=null,cur=null,view="b";
+function cloud(z){const cv=document.getElementById("cv");if(!cv)return;const x=cv.getContext("2d"),sh=shells(z),gs=()=>Math.random()+Math.random()+Math.random()-1.5;
+ clearInterval(tm);tm=setInterval(()=>{x.clearRect(0,0,300,300);x.fillStyle="#3b82f6";
+  sh.forEach((n,i)=>{const R=(20+i*11.5)*1.5;for(let k=0;k<n*10;k++){const a=Math.random()*6.2832,r=R+gs()*9;x.globalAlpha=.55;x.fillRect(150+r*Math.cos(a),150+r*Math.sin(a),2,2)}});
+  x.globalAlpha=1;x.fillStyle="#f59e0b";x.beginPath();x.arc(150,150,8,0,6.2832);x.fill()},90)}
+function show(e){cur=e;els.forEach(x=>x.el.classList.toggle("sel",x===e));draw()}
+function draw(){const e=cur,z=e.z,[r,c]=pos(z),f=(z>=57&&z<=71)||(z>=89&&z<=103),sh=shells(z),ph=st(z),T0=["brak danych","stały","ciekły","gazowy"][ph],v=x=>x?x:"—";
+ clearInterval(tm);d.style.display="block";
+ d.innerHTML='<h2>'+e.n+' ('+e.s+') — '+CAT[e.c]+'</h2><div class="row"><div><div class="tabs"><button class="'+(view=="b"?"on":"")+'" onclick="view=\'b\';draw()">Model Bohra</button><button class="'+(view=="c"?"on":"")+'" onclick="view=\'c\';draw()">Chmura elektronowa</button></div>'
+ +(view=="b"?bohr(z):'<canvas id="cv" width="300" height="300"></canvas>')+'<div style="font-size:.8rem;color:var(--mut)">Elektrony na powłokach: '+sh.join(" – ")+'</div></div><div><table>'
+ +'<tr><td>Nazwa łacińska</td><td>'+e.l+'</td></tr><tr><td>Liczba atomowa (protony)</td><td>'+z+'</td></tr><tr><td>Neutrony (najczęstszy izotop, ok.)</td><td>'+(Math.round(e.m)-z)+'</td></tr>'
+ +'<tr><td>Masa atomowa</td><td>'+e.m+' u</td></tr><tr><td>Okres</td><td>'+(r==9?6:r==10?7:r)+'</td></tr><tr><td>Grupa</td><td>'+(f?"blok f":c)+'</td></tr>'
+ +'<tr><td>Elektrony walencyjne (powłoka zewn.)</td><td>'+sh[sh.length-1]+'</td></tr><tr><td>Konfiguracja</td><td style="font-weight:400;font-size:.8rem">'+confStr(z)+'</td></tr>'
+ +'<tr><td>Elektroujemność</td><td>'+v(EN[z-1])+'</td></tr><tr><td>Energia jonizacji</td><td>'+v(IE[z-1])+(IE[z-1]?' eV':'')+'</td></tr>'
+ +'<tr><td>Topnienie / wrzenie</td><td>'+v(MP[z-1])+' / '+v(BP[z-1])+' K</td></tr><tr><td>Gęstość</td><td>'+v(DN[z-1])+(DN[z-1]?' g/cm³':'')+'</td></tr>'
+ +'<tr><td>Stan przy T = '+T.value+' K</td><td>'+T0+'</td></tr></table></div></div>';
+ if(view=="c")cloud(z);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
+render();
+</script>
+</body>
+</html>
